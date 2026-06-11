@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel — EducaConecta</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand"><span class="logo">🎓</span> EducaConecta</a>
+    <nav class="nav-links">
+      <a href="/aulas">Buscar aulas</a>
+      <a href="/sobre">Sobre</a>
+      <span id="navAuth"></span>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <span class="eyebrow">Meu painel</span>
+  <h1 id="ola">Olá!</h1>
+  <p class="lead">Acompanhe suas aulas, estatísticas e materiais de estudo.</p>
+
+  <div class="stats" style="margin-top:18px">
+    <div class="stat"><b id="stAg">0</b><span>Aulas agendadas</span></div>
+    <div class="stat"><b id="stAulas">0</b><span>Aulas disponíveis</span></div>
+    <div class="stat"><b id="stMat">0</b><span>Materiais de estudo</span></div>
+  </div>
+
+  <h2 class="section-title">Minhas aulas agendadas</h2>
+  <div id="agendamentos" class="grid" style="grid-template-columns:1fr"></div>
+
+  <h2 class="section-title">Materiais de estudo</h2>
+  <div id="materiais" class="grid grid-3"></div>
+</div>
+
+<footer>
+  <div class="container">
+    <span>© 2026 EducaConecta · Projeto de Extensão · Web Standards</span>
+    <span>Renan Augusto Simão · RA 259682025 · Sistemas da Informação</span>
+  </div>
+</footer>
+
+<script src="/js/app.js"></script>
+<script>
+  const stAg=document.getElementById("stAg"),stAulas=document.getElementById("stAulas"),stMat=document.getElementById("stMat");
+  async function carregar(){
+    const usuario = await carregarUsuario();
+    if(!usuario){ location.href="/login"; return; }
+    document.getElementById("ola").textContent = `Olá, ${usuario.nome.split(" ")[0]}!`;
+    const st = await (await fetch("/api/estatisticas")).json();
+    stAg.textContent = st.agendamentos; stAulas.textContent = st.aulas; stMat.textContent = st.materiais;
+    const ags = await (await fetch("/api/meus-agendamentos")).json();
+    const elA = document.getElementById("agendamentos");
+    elA.innerHTML = ags.length ? ags.map(a=>`
+      <div class="card aula-card">
+        <div class="ava">${iniciais(a.voluntario)}</div>
+        <div class="meta">
+          <h3>${a.materia} — ${a.voluntario}</h3>
+          <p style="color:var(--mute)">${a.data} · ${a.horario} · ${a.modalidade}</p>
+        </div>
+        <span class="badge" style="background:#E8F3EA;color:#2E7D32">${a.status}</span>
+      </div>`).join("")
+      : '<div class="empty">Você ainda não agendou nenhuma aula. <a href="/aulas">Buscar aulas</a></div>';
+    const mats = await (await fetch("/api/materiais")).json();
+    document.getElementById("materiais").innerHTML = mats.map(m=>`
+      <div class="card">
+        <h3>${m.titulo}</h3>
+        <p>${m.materia}</p>
+        <a class="btn btn-primary btn-sm" style="margin-top:10px" href="${m.arquivo_url}">Acessar</a>
+      </div>`).join("");
+  }
+  carregar();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Dependências
+node_modules/
+
+# Banco de dados gerado (recriado com: npm run init-db)
+db/*.sqlite
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos temporários de teste
+shot_*.png
+test.log
+shoot.log
+shoot.py
+shoot.js

@@ -1,0 +1,19 @@
+{
+  "name": "educaconecta",
+
+ "version": "1.0.0",
+  "description": "EducaConecta — Plataforma de reforço escolar voluntário (Projeto de Extensão · Web Standards)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "init-db": "node initDb.js"
+  },
+  "author": "Renan Augusto Simão",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "sql.js": "^1.10.3"
+  }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendar aula — EducaConecta</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand"><span class="logo">🎓</span> EducaConecta</a>
+    <nav class="nav-links">
+      <a href="/aulas">Buscar aulas</a>
+      <a href="/sobre">Sobre</a>
+      <span id="navAuth"></span>
+    </nav>
+  </div>
+</header>
+
+<div class="container narrow">
+  <span class="eyebrow">Agendamento</span>
+  <h1>Confirme sua aula</h1>
+  <div id="detalhe" class="form-card" style="margin-top:16px">
+    <p class="lead">Carregando dados da aula…</p>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const idAula = params.get("aula");
+  const dias = ["Segunda","Terça","Quarta","Quinta","Sexta"];
+
+  async function carregar(){
+    const usuario = await carregarUsuario();
+    const aulas = await (await fetch("/api/aulas")).json();
+    const aula = aulas.find(a=>String(a.id_aula)===String(idAula));
+    const box = document.getElementById("detalhe");
+    if(!aula){ box.innerHTML='<div class="empty">Aula não encontrada. <a href="/aulas">Voltar à busca</a></div>'; return; }
+
+    box.innerHTML = `
+      <div class="aula-card" style="margin-bottom:16px">
+        <div class="ava">${iniciais(aula.voluntario)}</div>
+        <div class="meta">
+          <h3>${aula.materia}</h3>
+          <p style="color:var(--mute)">${aula.voluntario} · ${aula.dia_semana} · ${aula.horario}</p>
+          <p><span class="badge">${aula.modalidade}</span><span class="badge">${aula.nivel}</span></p>
+        </div>
+      </div>
+      <label>Escolha o dia</label>
+      <select id="dia">${dias.map(d=>`<option>${d}</option>`).join("")}</select>
+      <button class="btn btn-primary btn-block" style="margin-top:18px" onclick="confirmar()">Confirmar agendamento</button>
+      <div id="msg" class="msg"></div>
+      ${usuario ? "" : '<p style="text-align:center;margin-top:12px;font-size:14px;color:#C62828">Você precisa <a href="/login">entrar</a> como aluno para agendar.</p>'}
+    `;
+  }
+
+  async function confirmar(){
+    const dia=document.getElementById("dia").value;
+    const msg=document.getElementById("msg");
+    const r=await fetch("/api/agendar",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id_aula:idAula, data:dia})});
+    const d=await r.json();
+    if(d.ok){ msg.className="msg ok"; msg.textContent="Aula agendada! Redirecionando ao painel…";
+      setTimeout(()=>location.href="/painel",900); }
+    else { msg.className="msg err"; msg.textContent=d.erro||"Erro ao agendar."; }
+  }
+  carregar();
+</script>
+</body>
+</html>

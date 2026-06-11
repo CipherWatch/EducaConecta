@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EducaConecta — Reforço escolar gratuito</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand"><span class="logo">🎓</span> EducaConecta</a>
+    <nav class="nav-links">
+      <a href="/aulas">Buscar aulas</a>
+      <a href="/sobre">Sobre</a>
+      <span id="navAuth"></span>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Projeto de extensão · Educação para todos</span>
+    <h1>Reforço escolar gratuito para quem mais precisa.</h1>
+    <p>O EducaConecta liga estudantes da rede pública a professores e universitários voluntários. Agende aulas, acesse materiais e estude — sem pagar nada.</p>
+    <div class="hero-actions">
+      <a href="/cadastro" class="btn btn-white">Quero estudar</a>
+      <a href="/cadastro" class="btn btn-ghost">Quero ser voluntário</a>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <span class="eyebrow">Como funciona</span>
+  <h2>Três passos para começar</h2>
+  <div class="grid grid-3">
+    <div class="card"><div class="step-num">1</div><h3>Cadastre-se</h3><p>Crie sua conta como estudante ou como voluntário em menos de um minuto.</p></div>
+    <div class="card"><div class="step-num">2</div><h3>Agende a aula</h3><p>Busque por matéria, escolha um tutor e marque o melhor horário para você.</p></div>
+    <div class="card"><div class="step-num">3</div><h3>Aprenda</h3><p>Participe das aulas, acesse os materiais e acompanhe tudo no seu painel.</p></div>
+  </div>
+
+  <h2 class="section-title">Matérias disponíveis</h2>
+  <div class="chips" id="chips"><span class="chip">Carregando…</span></div>
+
+  <h2 class="section-title">Por que isso importa</h2>
+  <div class="grid grid-3">
+    <div class="card"><h3>5.200+</h3><p>estudantes beneficiados por cursinhos populares apoiados pelo MEC já no primeiro ano (2025).</p></div>
+    <div class="card"><h3>O ENEM</h3><p>é, para muitos jovens de periferia, a única porta de entrada para a universidade.</p></div>
+    <div class="card"><h3>Gratuito</h3><p>conectamos quem quer ensinar a quem precisa aprender, fortalecendo a educação como direito.</p></div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <span>© 2026 EducaConecta · Projeto de Extensão · Web Standards</span>
+    <span>Renan Augusto Simão · RA 259682025 · Sistemas da Informação</span>
+  </div>
+</footer>
+
+<script src="/js/app.js"></script>
+<script>
+  fetch("/api/materias").then(r=>r.json()).then(ms=>{
+    document.getElementById("chips").innerHTML =
+      ms.map(m=>`<span class="chip">${m.nome}</span>`).join("");
+  });
+</script>
+</body>
+</html>

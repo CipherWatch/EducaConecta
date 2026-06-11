@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscar aulas — EducaConecta</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <a href="/" class="brand"><span class="logo">🎓</span> EducaConecta</a>
+    <nav class="nav-links">
+      <a href="/aulas">Buscar aulas</a>
+      <a href="/sobre">Sobre</a>
+      <span id="navAuth"></span>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <span class="eyebrow">Aulas disponíveis</span>
+  <h1>Encontre seu reforço</h1>
+  <p class="lead">Busque por matéria e agende com um voluntário.</p>
+
+  <div class="toolbar" style="margin-top:18px">
+    <input id="busca" placeholder="Buscar matéria (ex: Matemática)" oninput="filtrar()">
+    <select id="filtroMateria" onchange="filtrar()"><option value="">Todas as matérias</option></select>
+  </div>
+
+  <div id="lista" class="grid" style="grid-template-columns:1fr"></div>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+  let todas=[];
+  async function carregar(){
+    todas = await (await fetch("/api/aulas")).json();
+    const ms = await (await fetch("/api/materias")).json();
+    document.getElementById("filtroMateria").innerHTML =
+      '<option value="">Todas as matérias</option>' + ms.map(m=>`<option>${m.nome}</option>`).join("");
+    render(todas);
+  }
+  function filtrar(){
+    const q=document.getElementById("busca").value.toLowerCase();
+    const f=document.getElementById("filtroMateria").value;
+    render(todas.filter(a=>
+      a.materia.toLowerCase().includes(q) && (!f || a.materia===f)));
+  }
+  function render(aulas){
+    const el=document.getElementById("lista");
+    if(!aulas.length){ el.innerHTML='<div class="empty">Nenhuma aula encontrada para esse filtro.</div>'; return; }
+    el.innerHTML = aulas.map(a=>`
+      <div class="card aula-card">
+        <div class="ava">${iniciais(a.voluntario)}</div>
+        <div class="meta">
+          <h3>${a.materia} — ${a.voluntario}</h3>
+          <p style="color:var(--mute)">${a.dia_semana} · ${a.horario}</p>
+          <p><span class="badge">${a.modalidade}</span><span class="badge">${a.nivel}</span></p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="/agendar?aula=${a.id_aula}">Agendar</a>
+      </div>`).join("");
+  }
+  carregar();
+</script>
+</body>
+</html>
